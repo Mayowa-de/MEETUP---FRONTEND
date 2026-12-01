@@ -1,0 +1,375 @@
+openapi: 3.1.0
+
+info:
+  title: Meetup API
+  description: API documentation for the Meetup organizational collaboration platform.
+  version: 1.0.0
+  license: 
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  contact: 
+    name: Meetup Organization
+    url: https://meetup.com/support
+    email: support@meetup.com
+
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Local development server 
+
+tags: 
+  - name: Meetings
+    description: Meeting management endpoints 
+
+paths:
+  /app/v1/auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: Validate User crediential to login
+
+      description: authenticate an existing user and issue credential
+      security:
+        - bearerAuth: []
+      # requests:
+      #   required: true
+      #   content:
+      #     application/json:
+      #       schema: 
+      #         $ref: '#/components/schemas/LoginUserRequest'
+      responses:
+        '200':
+          description: Users Successfully Authenticated
+          content:
+            application/json:
+              schema: 
+                $ref: '#/components/schemas/AuthSuccessResponse'
+              example:
+                message: Login successful
+                token: eyJhbGciOiJIUzI1NiIsIsInR5cCI6IpXVCJ9...
+                user: 
+                  id: 123e467-e89b-12d3-a456-426614174000
+                  email: info@gmail.com
+                  name: John Alice
+                  createdAt: 2026-11-30T10:00:00Z
+        '400':
+          description: Validation Error - missing fields
+          content:
+            application/json:
+              schema: 
+                $ref: '#/components/schemas/ErrorResponse'
+              example: 
+                message: Email and password are required
+                statusCode: 400
+        '401':
+          description: Unauthorized - Invalid email or password
+          content:
+            application/json:
+              schema: 
+                $ref: '#/components/schemas/ErrorResponse'
+              example: 
+                message: Inavlid email and password
+                statusCode: 401
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema: 
+                $ref: '#/components/schemas/ErrorResponse'
+              example: 
+                message: User not found
+                statusCode: 404
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema: 
+                $ref: '#/components/schemas/ErrorResponse'
+              example: 
+                message: Internal server error
+                statusCode: 500
+
+  /api/v1/auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Register new user 
+
+      description: Create a user account
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: 
+              $ref: '#/components/schemas/RegisterUserRequest'
+      responses:
+        '201':
+          description: User successfully created
+          content:
+            application/json:
+              schema: 
+                $ref: '#/components/schemas/AuthSuccessResponse'
+              example:
+                message: User registered successfully
+                token: eyJhbGciOiJIUzI1NiIsIsInR5cCI6IpXVCJ9...
+                refreshToken: eyJhbGciOiJIUzI1NiIsIsInR5cCI6IpXVCJ9...
+                user:
+                  id: 123e467-e89b-12d3-a456-426614174000
+                  email: info@gmail.com
+                  name: John Alice
+                  createdAt: 2026-11-30T10:00:00Z
+        '400':
+          description: Validation Error
+          content:
+            application/json:
+              schema: 
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: validation failed
+                statusCode: 400
+                errors:
+                  - field: email
+                    message: Email must be valid
+        '409': 
+          description: Email Already Exists
+          content:
+            application/json:
+              schema: 
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: Email already exists
+                statusCode: 409
+              
+        '429':
+          description: Rate Limited
+          content:
+            application/json:
+              schema: 
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: Rate Limited
+                statusCode: 429
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema: 
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: Internal server error
+                statusCode: 500
+  /api/v1/auth/me:
+    get:
+      tags:
+         - Authentication
+      summary: Get current logged-in user
+      security:
+        - bearerAuth: []
+      
+      responses:
+        '200':
+          description: Current User
+          content:
+            application/json: 
+              schema: 
+                $ref: '#/components/schemas/UserResponse'
+              example: 
+                id: 123e467-e89b-12d3-a456-426614174000
+                email: info@email.com
+                name: John Alice 
+                createdAt: 2026-11-30T10:00:00Z
+        '401':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example: 
+                message: Unauthorized - Token
+                statusCode: 401
+        '404':
+           description: User not found
+           content:
+             application/json:
+               schema:
+                 $ref: '#/components/schemas/ErrorResponse'
+               example:
+                 message: User not found
+                 statusCode: 404
+        '500':
+           description: Internal server error
+           content:
+             application/json:
+               schema:
+                 $ref: '#/components/schemas/ErrorResponse'
+               example:
+                 message: Internal server error
+                 statusCode: 500
+
+  /api/v1/auth/logout:
+    post:
+      tags:
+        - Authentication
+      summary: Logout the user
+      security:
+        - bearerAuth: []
+
+      description: Revoke the current refresh-token session and clear the cookie
+
+      responses:
+        '200':
+          description: User successfully logout
+          content:
+            application/json:
+              schema: 
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: Logout successful
+                statusCode: 200
+        '401':
+          description: Unauthorized - No Token or expired token
+          content:
+            application/json:
+              schema: 
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: Unauthorized - Token
+                statusCode: 401
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema: 
+                $ref: '#/components/schemas/ErrorResponse'
+              example: 
+                message: Internal server error
+                statusCode: 500
+          
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    LoginUserRequest:
+      type: object
+      required:
+        - Email
+        - Password
+      
+      properties:
+        Email:
+          type: string
+          format: email
+          pattern: ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$
+          example: info@gmail.com
+        
+        Password:
+          type: string
+          format: password
+          minLength: 8
+          example: StrongPass123
+        
+    RegisterUserRequest:
+      type: object
+      required:
+        - name
+        - email
+        - password
+      properties:
+        name:
+          type: string
+          example: John Alice
+        email:
+          type: string
+          format: email
+          example: info@gmail.com
+        password: 
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 8
+          example: StrongPass123
+       
+    UserResponse:
+      type: object
+      properties:
+        id: 
+          type: string
+          format: uuid
+          example: 123e467-e89b-12d3-a456-426614174000
+        email:
+          type: string
+          format: email
+          example: info@gmail.com
+        name: 
+          type: string
+          example: John Alice
+        createdAt:
+          type: string
+          format: date-time
+          example: 2026-11-30T10:00:00Z
+
+    AuthSuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+
+        message:
+          type: string
+          example: Login successful
+
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsIsInR5cCI6IpXVCJ9...
+        refreshToken: 
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsIsInR5cCI6IpXVCJ9...
+        user:
+          $ref: '#/components/schemas/UserResponse'
+
+    LogOutResponse:
+      type: object
+      required: 
+        - message
+        - statusCode
+      
+      properties:
+        message:
+          type: string
+          example: Logout successful
+
+    ErrorResponse:
+      type: object
+      required:
+        - message
+        - statusCode
+      
+      properties:
+        message:
+         type: string
+         example: Something went wrong
+        statusCode:
+          type: integer
+          example: 500
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                example: email
+              message: 
+                type: string
+                example: Email must be valid
+
+
+    
+            
+
