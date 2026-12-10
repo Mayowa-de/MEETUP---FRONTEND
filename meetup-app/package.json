@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "test": "node --import ./tests/resolve-hooks.mjs --test \"tests/**/*.test.js\"",
+    "mock-api": "node e2e/mock-api.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

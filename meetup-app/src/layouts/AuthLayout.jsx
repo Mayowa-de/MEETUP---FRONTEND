@@ -1,39 +1,10 @@
+import { CheckIcon, LockIcon } from '../components/ui/icons'
+
 const highlights = [
   'Coordinate your teams',
   'Turn meetings into action',
   'Keep your community connected',
 ]
-
-function CheckIcon() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      className="size-4 shrink-0"
-      aria-hidden="true"
-    >
-      <path d="M3 8.5l3.25 3.25L13 5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-function LockIcon() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.25"
-      className="size-4"
-      aria-hidden="true"
-    >
-      <rect x="3" y="7" width="10" height="7" rx="1.5" />
-      <path d="M5.5 7V5a2.5 2.5 0 015 0v2" />
-    </svg>
-  )
-}
 
 /**
  * Two-column layout shared by the authentication screens:
