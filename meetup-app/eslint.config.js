@@ -18,4 +18,9 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  {
+    // Unit tests and the local mock API run in Node, not the browser.
+    files: ['tests/**/*.{js,mjs}', 'e2e/**/*.{js,mjs}'],
+    languageOptions: { globals: globals.node },
+  },
 ])

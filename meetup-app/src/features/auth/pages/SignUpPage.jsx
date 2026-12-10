@@ -1,56 +1,61 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import AuthLayout from '../../../layouts/AuthLayout'
+import AuthCard from '../../../components/shared/AuthCard'
+import FormAlert from '../../../components/shared/FormAlert'
 import Button from '../../../components/ui/Button'
 import TextField from '../../../components/ui/TextField'
+import useAuth from '../../../hooks/useAuth'
+import useFormFields from '../../../hooks/useFormFields'
+import { ROUTES } from '../../../constants/routes'
+import { toFieldErrors } from '../fieldErrors'
 import { PASSWORD_RULE, validateSignUp } from '../validation'
 
 export default function SignUpPage() {
-  const [values, setValues] = useState({ fullName: '', email: '', password: '' })
-  const [errors, setErrors] = useState({})
+  const { register } = useAuth()
+  const navigate = useNavigate()
+  const { values, errors, showErrors, handleChange, check } = useFormFields(
+    { fullName: '', email: '', password: '' },
+    validateSignUp,
+  )
+  const [formError, setFormError] = useState('')
+  const [pending, setPending] = useState(false)
 
-  function handleChange(event) {
-    const { name, value } = event.target
-    setValues((current) => ({ ...current, [name]: value }))
-    if (errors[name]) {
-      setErrors((current) => ({ ...current, [name]: undefined }))
-    }
-  }
-
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
-    const nextErrors = validateSignUp(values)
-    setErrors(nextErrors)
+    setFormError('')
+    if (!check()) return
 
-    const firstInvalid = Object.keys(nextErrors)[0]
-    if (firstInvalid) {
-      document.getElementsByName(firstInvalid)[0]?.focus()
-      return
+    setPending(true)
+    try {
+      await register({
+        name: values.fullName.trim(),
+        email: values.email.trim(),
+        password: values.password,
+      })
+      // Only move on once the backend has created the account.
+      navigate(ROUTES.verifyEmail, { replace: true })
+    } catch (error) {
+      if (error.status === 409) {
+        showErrors({ email: error.message || 'An account with this email already exists.' })
+      } else {
+        const fieldErrors = toFieldErrors(error.errors, { name: 'fullName' })
+        showErrors(fieldErrors)
+        if (Object.keys(fieldErrors).length === 0) setFormError(error.message)
+      }
+      setPending(false)
     }
-
-    // TODO(FE-AUTH-03): call the register API, then go to the
-    // verify-email step (2 of 3) once the backend confirms.
   }
 
   return (
     <AuthLayout>
-      <section
-        aria-labelledby="signup-title"
-        className="rounded-lg border border-border bg-surface p-6 sm:p-8"
+      <AuthCard
+        eyebrow="Your account · 1 of 3"
+        title="Create your account"
+        description="Start with your personal account. Organization access is granted separately."
       >
-        <p className="text-lg font-semibold text-primary">meetup</p>
-        <p className="mt-6 text-xs font-medium tracking-wide text-primary uppercase">
-          Your account · 1 of 3
-        </p>
-        <h1 id="signup-title" className="mt-6 text-[28px] leading-tight font-semibold">
-          Create your account
-        </h1>
-        <p className="mt-5 text-sm text-muted">
-          Start with your personal account. Organization access is granted
-          separately.
-        </p>
-
-        <form noValidate onSubmit={handleSubmit} className="mt-8 flex flex-col gap-6">
+        <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-6">
+          <FormAlert>{formError}</FormAlert>
           <TextField
             label="Full name"
             name="fullName"
@@ -91,12 +96,14 @@ export default function SignUpPage() {
             .
           </p>
 
-          <Button type="submit">Create account</Button>
-          <Button as={Link} to="/sign-in" variant="secondary">
+          <Button type="submit" disabled={pending} aria-busy={pending}>
+            {pending ? 'Creating account…' : 'Create account'}
+          </Button>
+          <Button as={Link} to={ROUTES.signIn} variant="secondary">
             Already have an account? Sign in
           </Button>
         </form>
-      </section>
+      </AuthCard>
     </AuthLayout>
   )
 }
