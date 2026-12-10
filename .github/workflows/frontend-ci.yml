@@ -4,10 +4,12 @@ on:
   pull_request:
     branches:
       - feature/authentication
+      - development
       - master
   push:
     branches:
       - feature/authentication
+      - development
       - master
 
 permissions:
