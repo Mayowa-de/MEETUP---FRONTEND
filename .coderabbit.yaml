@@ -13,7 +13,7 @@ reviews:
     drafts: false
     auto_incremental_review: true
     base_branches:
-      - "^development$"
+      - "^feature/authentication$"
       - "^master$"
   path_filters:
     - "!meetup-app/node_modules/**"
