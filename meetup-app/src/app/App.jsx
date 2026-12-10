@@ -3,10 +3,10 @@ import heroImg from '../assets/hero.png'
 import reactLogo from '../assets/react.svg'
 import viteLogo from '../assets/vite.svg'
 import '../App.css'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import SignUpPage from '../features/auth/pages/SignUpPage'
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
     <>
       <section id="center">
@@ -116,6 +116,12 @@ function App() {
       <div className="ticks"></div>
       <section id="spacer"></section>
     </>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Navigate to="/sign-up" replace />} />
+        <Route path="/sign-up" element={<SignUpPage />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
