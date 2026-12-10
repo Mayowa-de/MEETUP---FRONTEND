@@ -1,0 +1,30 @@
+language: en-US
+early_access: false
+
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  review_status: true
+  review_progress: true
+  commit_status: false
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: true
+    base_branches:
+      - "^development$"
+      - "^master$"
+  path_filters:
+    - "!meetup-app/node_modules/**"
+    - "!meetup-app/dist/**"
+  path_instructions:
+    - path: "meetup-app/src/**"
+      instructions: |
+        Review this React and Vite frontend for correctness, accessibility, responsive behavior, and regressions. Check that UI changes follow the existing component and styling patterns. For authentication work, check form validation, loading and error states, safe handling of credentials and tokens, and alignment with the agreed backend API contract. Do not assume backend endpoints or behavior that are not documented in the pull request or repository.
+    - path: "meetup-app/*.config.*"
+      instructions: |
+        Check configuration changes for compatibility with the existing Vite, ESLint, and npm setup. Flag unnecessary dependency or build-tool changes.
+
+tone_instructions: >-
+  Act as the first-pass reviewer. Prioritize actionable correctness, security, accessibility, responsive design, and regression findings with file and line context. Avoid style nitpicks already covered by ESLint. Treat review comments as advisory; GitHub Actions is the merge gate.
